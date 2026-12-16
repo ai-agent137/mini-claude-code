@@ -1,0 +1,20 @@
+plugins {
+    id 'java'
+}
+
+group = 'xyz.power'
+
+version= '0.1.0'
+
+repositories {
+    mavenCentral()
+}
+
+ext {
+    springAiVersion = '2.0.2'
+}
+dependencies {
+    implementation platform("org.springframework.ai:spring-ai-bom:${springAiVersion}")
+    implementation 'org.springframework.ai:spring-ai-openai'
+}
+

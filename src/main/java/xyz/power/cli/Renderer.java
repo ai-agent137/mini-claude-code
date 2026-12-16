@@ -1,0 +1,50 @@
+package xyz.power.cli;
+
+/** 把 Agent 的每一步渲染成终端文本（⏺ / ⎿）。 */
+public class Renderer {
+    // ANSI 颜色：把"工具调用过程"整体调暗（灰），把"最终答复"用高亮绿色加粗，
+    // 让用户一眼区分"中间过程"与"给我的结果"。设置环境变量 NO_COLOR 可关闭上色。
+    private static final boolean COLOR = System.getenv("NO_COLOR") == null;
+    private static final String DOT = "⏺";
+    private static final String INDENT = "    "; // 结果后续行的对齐缩进（与首行 ⎿ 之后对齐）
+    private static final String DIM = "\u001B[2m";          // 暗淡（工具过程）
+    private static final String RESET = "\u001B[0m";
+    private static final String GREEN_BOLD = "\u001B[1;32m"; // 绿色加粗（最终答复标记）
+    private static final String BOLD = "\u001B[1m";          // 加粗（最终答复正文）
+    private static String dim(String s) {
+        return COLOR ? DIM + s + RESET : s;
+
+    }
+    private static String finalMark() {
+        return COLOR ? GREEN_BOLD + DOT + RESET : DOT;
+    }
+    private static String bold(String s) {
+        return COLOR ? BOLD + s + RESET : s;
+    }
+    public void warn(String msg) {
+        System.err.println(msg);
+    }
+    /**
+     * 渲染思考模式的思维链（{@code reasoning_content}）。中间过程，调暗显示，和正文、最终答复分开。
+     * 空白则不输出。
+     */
+    public void reasoning(String text) {
+        if (text == null || text.isBlank()) {
+            return;
+        }
+        String[] lines = text.strip().split("\n", -1);
+        if (lines.length == 1) {
+            System.out.println(dim(DOT + " 思考：" + lines[0]));
+            return;
+        }
+        System.out.println(dim(DOT + " 思考"));
+        for (String line : lines) {
+            System.out.println(dim(INDENT + line));
+        }
+    }
+    public void finalAnswer(String text) {
+        System.out.println();
+        System.out.println(finalMark() + " " + bold(text == null ? "" : text.strip()));
+        System.out.println();
+    }
+}
