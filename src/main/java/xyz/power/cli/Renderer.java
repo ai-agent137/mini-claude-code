@@ -1,5 +1,11 @@
 package xyz.power.cli;
 
+import org.springframework.ai.chat.messages.AssistantMessage;
+import xyz.power.tool.ToolCallHelper;
+
+import java.util.Map;
+import java.util.stream.Collectors;
+
 /** 把 Agent 的每一步渲染成终端文本（⏺ / ⎿）。 */
 public class Renderer {
     // ANSI 颜色：把"工具调用过程"整体调暗（灰），把"最终答复"用高亮绿色加粗，
@@ -23,6 +29,24 @@ public class Renderer {
     }
     public void warn(String msg) {
         System.err.println(msg);
+    }
+    private String summarizeArgs(Map<String, Object> args) {
+        if(args == null || args.isEmpty()) {
+            return "";
+        }
+        String joined = args.entrySet()
+                .stream()
+                .map(m -> m.getKey() + "=" + m.getValue())
+                .collect(Collectors.joining(","));
+        return joined.length() > 120 ? joined.substring(0, 120) + "..." : joined;
+    }
+    /** 渲染模型在调用工具前的说明性文字（属于中间过程，调暗显示）。 */
+    public void thought(String text) {
+        System.out.println(dim(DOT + " " + text.strip()));
+    }
+    /** 渲染一次工具调用：⏺ 工具名(参数摘要)（中间过程，调暗显示）。 */
+    public void toolUse(AssistantMessage.ToolCall call) {
+        System.out.println(dim(DOT + " " + call.name() + "(" + summarizeArgs(ToolCallHelper.arguments(call)) + ")"));
     }
     /**
      * 渲染思考模式的思维链（{@code reasoning_content}）。中间过程，调暗显示，和正文、最终答复分开。

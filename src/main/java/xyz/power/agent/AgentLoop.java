@@ -8,7 +8,10 @@ import xyz.power.context.ContextAssembler;
 import xyz.power.model.ModelClient;
 import xyz.power.persistence.SessionStore;
 import xyz.power.session.Session;
+import xyz.power.tool.Tool;
+import xyz.power.tool.ToolContext;
 import xyz.power.tool.ToolRegistry;
+import xyz.power.tool.ToolResult;
 import xyz.power.tool.hook.HookChain;
 
 import java.util.List;
@@ -40,6 +43,7 @@ public class AgentLoop {
 
     public void run(Session session) {
         int step = 0;
+        ToolContext toolContext = new ToolContext();
         while (true) {
             // 边界控制
             if(step++ >= config.maxSteps()) {
@@ -62,6 +66,23 @@ public class AgentLoop {
 
             renderReasoning(assistantMessage);
             if(assistantMessage.getText() != null && !assistantMessage.getText().isBlank()) {
+                renderer.thought(assistantMessage.getText());
+            }
+            // 工具调用
+            for(AssistantMessage.ToolCall call: calls) {
+                renderer.toolUse(call);
+                Tool tool = registry.find(call.name()).orElse(null);
+                if(tool == null) {
+                    ToolResult unknow = ToolResult.error("未知工具" + call.name());
+                    session.appendToolResult(call, unknow);
+                    continue;
+                }
+                // 执行钩子
+                if (!hookChain.beforeExecute(call, tool, toolContext).allowed()) {
+                    session.appendToolResult(call, ToolResult.denied(call, null));
+                    continue;
+                }
+                ToolResult toolResult = safeExcute(tool, call);
             }
 
 
