@@ -17,7 +17,7 @@ public interface PreExecuteHook {
     Decision beforeExecute(AssistantMessage.ToolCall call, Tool tool, ToolContext ctx);
     public record Decision(boolean allowed, String reason){
         public static Decision allow() {
-            return new Decision(true, "放行");
+            return new Decision(true, null);
         }
         /** 拒绝，并带回原因（回填给模型）。 */
         public static Decision deny(String reason) {

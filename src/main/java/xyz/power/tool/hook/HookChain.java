@@ -13,12 +13,11 @@ public class HookChain {
         this.hooks = hooks;
     }
     public PreExecuteHook.Decision beforeExecute(AssistantMessage.ToolCall call, Tool tool, ToolContext ctx) {
+        for(PreExecuteHook hook: hooks) {
+            PreExecuteHook.Decision d = hook.beforeExecute(call,tool, ctx);
+            if(!d.allowed()) {return d;} // 返回失败原因
+        }
         return PreExecuteHook.Decision.allow();
     }
-//    public PreExecuteHook.Decision hookChain(AssistantMessage.ToolCall call, Tool tool, ToolContext ctx) {
-//        for(PreExecuteHook hook: hooks) {
-//            PreExecuteHook.Decision decision = hook.beforeExecute(call, tool, ctx);
-//            return decision;
-//        }
-//    }
+
 }

@@ -78,16 +78,35 @@ public class AgentLoop {
                     continue;
                 }
                 // 执行钩子
-                if (!hookChain.beforeExecute(call, tool, toolContext).allowed()) {
-                    session.appendToolResult(call, ToolResult.denied(call, null));
+                var decision = hookChain.beforeExecute(call, tool, toolContext);
+                if (!decision.allowed()) {
+                    session.appendToolResult(call, ToolResult.denied(call, decision.reason()));
                     continue;
                 }
-                ToolResult toolResult = safeExcute(tool, call);
+                // 执行工具
+                ToolResult result = safeExecute(tool, call, toolContext);
+                renderer.toolResult(result);
+                session.appendToolResult(call, result);
             }
-
-
         }
     }
+
+    private ToolResult safeExecute(Tool tool, AssistantMessage.ToolCall call, ToolContext context) {
+        try {
+            ToolResult result = tool.execute(call, context);
+            if (result == null || result.content() == null) {
+                return ToolResult.error("工具 " + call.name() + " 未返回结果");
+            }
+            return result;
+        } catch (RuntimeException e) {
+            String reason = e.getMessage();
+            if (reason == null || reason.isBlank()) {
+                reason = e.getClass().getSimpleName();
+            }
+            return ToolResult.error("工具 " + call.name() + " 执行失败：" + reason);
+        }
+    }
+
     // 显示思考过程
     private void renderReasoning(AssistantMessage message) {
         Object reasoning = message.getMetadata().get(SessionStore.REASONING_CONTENT);

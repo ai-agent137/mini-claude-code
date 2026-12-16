@@ -2,6 +2,7 @@ package xyz.power.cli;
 
 import org.springframework.ai.chat.messages.AssistantMessage;
 import xyz.power.tool.ToolCallHelper;
+import xyz.power.tool.ToolResult;
 
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -16,7 +17,8 @@ public class Renderer {
     private static final String DIM = "\u001B[2m";          // 暗淡（工具过程）
     private static final String RESET = "\u001B[0m";
     private static final String GREEN_BOLD = "\u001B[1;32m"; // 绿色加粗（最终答复标记）
-    private static final String BOLD = "\u001B[1m";          // 加粗（最终答复正文）
+    private static final String BOLD = "\u001B[1m";
+    private static final String BRANCH = "  ⎿ "; // 结果首行的分支标记// 加粗（最终答复正文）
     private static String dim(String s) {
         return COLOR ? DIM + s + RESET : s;
 
@@ -47,6 +49,23 @@ public class Renderer {
     /** 渲染一次工具调用：⏺ 工具名(参数摘要)（中间过程，调暗显示）。 */
     public void toolUse(AssistantMessage.ToolCall call) {
         System.out.println(dim(DOT + " " + call.name() + "(" + summarizeArgs(ToolCallHelper.arguments(call)) + ")"));
+    }
+    /**
+     * 渲染一次工具结果：仅首行带 ⎿ 分支标记，后续行用空格对齐缩进。
+     * 中间过程，调暗显示；只显示前几行，避免刷屏。
+     */
+    public void toolResult(ToolResult result) {
+        // 只去尾部空白：保留首行前导空格（如 cat -n 的右对齐行号），否则首行会与后续行错位。
+        String content = result.content() == null ? "" : result.content().stripTrailing();
+        String[] lines = content.split("\n", -1);
+        int show = Math.min(lines.length, 6);
+        for (int i = 0; i < show; i++) {
+            String prefix = (i == 0) ? BRANCH : INDENT;
+            System.out.println(dim(prefix + lines[i]));
+        }
+        if (lines.length > show) {
+            System.out.println(dim(INDENT + "…（共 " + lines.length + " 行）"));
+        }
     }
     /**
      * 渲染思考模式的思维链（{@code reasoning_content}）。中间过程，调暗显示，和正文、最终答复分开。
