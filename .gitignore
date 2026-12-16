@@ -1,0 +1,41 @@
+# Gradle and Java
+.gradle/
+build/
+out/
+*.class
+*.hprof
+hs_err_pid*.log
+replay_pid*.log
+
+# IntelliJ IDEA, VS Code and Eclipse
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+bin/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+!.env.sample
+local.properties
+*.local.yml
+*.local.yaml
+
+# Logs and temporary files
+logs/
+*.log
+*.tmp
+*.swp
+*.swo
+*~
+
+# macOS and Windows
+.DS_Store
+Thumbs.db
+Desktop.ini
