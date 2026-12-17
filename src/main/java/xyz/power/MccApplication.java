@@ -1,5 +1,7 @@
 package xyz.power;
 
+import org.jline.terminal.Terminal;
+import org.jline.terminal.TerminalBuilder;
 import xyz.power.agent.AgentLoop;
 import xyz.power.cli.Renderer;
 import xyz.power.cli.Repl;
@@ -17,6 +19,7 @@ import xyz.power.tool.builtin.GrepTool;
 import xyz.power.tool.builtin.ReadTool;
 import xyz.power.tool.hook.HookChain;
 
+import java.io.IOException;
 import java.util.List;
 
 /** 程序入口，装配各组件并启动 REPL 会话。 */
@@ -56,7 +59,14 @@ public class MccApplication {
                 modelClient,assembler,registry,hookChain,renderer,config
         );
         // cli用户交互
-        Repl  repl = new Repl(config, session,agentLoop,renderer);
+        Terminal terminal;
+        try {
+            terminal = TerminalBuilder.builder().system(true).build();
+        } catch (IOException e) {
+            System.err.println("初始化终端失败：" + e.getMessage());
+            return;
+        }
+        Repl  repl = new Repl(config, session,agentLoop,renderer, terminal);
         repl.start();
     }
 }

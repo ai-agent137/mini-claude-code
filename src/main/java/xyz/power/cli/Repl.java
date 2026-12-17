@@ -1,8 +1,11 @@
 package xyz.power.cli;
 
 
+import org.jline.reader.EndOfFileException;
 import org.jline.reader.LineReader;
 import org.jline.reader.LineReaderBuilder;
+import org.jline.reader.UserInterruptException;
+import org.jline.terminal.Terminal;
 import xyz.power.agent.AgentLoop;
 import xyz.power.cli.command.SlashCommand;
 import xyz.power.config.MccConfig;
@@ -18,6 +21,7 @@ public class Repl {
     private final AgentLoop agentLoop;
     private final Renderer renderer;
     private Session session;
+    private Terminal terminal;
 
     // 斜杠命令
     private final Map<String, SlashCommand> commands = new LinkedHashMap<>();
@@ -26,17 +30,25 @@ public class Repl {
             MccConfig config,
             Session session,
             AgentLoop agentLoop,
-            Renderer renderer
+            Renderer renderer,
+            Terminal terminal
     ) {
         this.config = config;
         this.session = session;
         this.agentLoop = agentLoop;
         this.renderer = renderer;
+        this.terminal = terminal;
     }
     public void start() {
-        LineReader reader = LineReaderBuilder.builder().build();
+        LineReader reader = LineReaderBuilder.builder().terminal(terminal).build();
         while (true) {
-            String line = reader.readLine("> ");
+            String line;
+            try{
+                line = reader.readLine("> ");
+
+            }catch (UserInterruptException | EndOfFileException e) {// Ctrl-C / Ctrl-D：结束会话
+                break;
+            }
             if(line == null) break;
             if(line.isEmpty()) continue;
             if(line.startsWith("/")) {
