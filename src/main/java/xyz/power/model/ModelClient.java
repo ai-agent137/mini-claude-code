@@ -18,7 +18,15 @@ public class ModelClient {
     private final ChatModel chatModel;
     private final MccConfig config;
     public ModelClient(MccConfig config) {
-        this(config, OpenAiChatModel.builder().build());
+        this(config, createChatModel(config));
+    }
+
+    private static ChatModel createChatModel(MccConfig config) {
+        OpenAiChatOptions options = OpenAiChatOptions.builder()
+                .apiKey(config.apiKey)
+                .baseUrl(config.baseUrl.strip())
+                .build();
+        return OpenAiChatModel.builder().options(options).build();
     }
     public ModelClient(MccConfig config,ChatModel chatModel) {
         this.config = config;

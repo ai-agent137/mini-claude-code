@@ -2,7 +2,17 @@
 
 一个用 Java 和 Spring AI 构建的命令行编程助手。项目围绕一个问题展开：模型提出工具调用后，程序如何执行工具、把结果写回会话，并让模型继续回答？
 
-**当前进度**：已实现会话历史、工具注册表和 Agent 循环的基本控制流程。模型客户端暂时返回固定文本 `test`，工具执行和结果回填尚未接入循环。`MccApplication` 还没有 `main` 方法，暂时无法启动交互式会话。
+## 启动交互会话
+
+在项目根目录填写 `.env`。首次克隆后，如果文件不存在，可复制 [`.env.example`](.env.example) 并重命名为 `.env`。Git 已忽略 `.env`。
+
+以项目根目录为工作目录运行主类 `xyz.power.MccApplication`。程序启动时读取配置，同名系统环境变量优先于文件中的值。修改后需重启程序。
+
+| 环境变量 | 值 |
+| --- | --- |
+| `OPENAI_API_KEY` | 你的 OpenAI API 密钥，请勿提交到仓库 |
+| `OPENAI_MODEL` | 你的账号可用的模型 ID |
+| `OPENAI_BASE_URL` | 可选，留空使用默认地址。填写受信任的服务商提供的 API 基础地址，例如 `https://api.openai.com/v1`，无需追加 `/chat/completions` |
 
 ## 构建项目
 
