@@ -21,6 +21,9 @@ public class Session {
     public Session(Path workingPath) {
         this.workingPath = workingPath;
     }
+    public Path workingPath() {
+        return workingPath;
+    }
 
     public void appendUserMessage(String text) {
         history.add(new UserMessage(text));

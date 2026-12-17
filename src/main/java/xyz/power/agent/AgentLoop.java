@@ -43,7 +43,7 @@ public class AgentLoop {
 
     public void run(Session session) {
         int step = 0;
-        ToolContext toolContext = new ToolContext();
+        ToolContext toolContext = new ToolContext(session.workingPath());
         while (true) {
             // 边界控制
             if(step++ >= config.maxSteps()) {
