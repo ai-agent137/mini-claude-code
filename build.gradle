@@ -16,5 +16,8 @@ ext {
 dependencies {
     implementation platform("org.springframework.ai:spring-ai-bom:${springAiVersion}")
     implementation 'org.springframework.ai:spring-ai-openai'
+    // 终端行编辑：提供退格、方向键、历史记录、中文（多字节字符）等能力。
+    // 裸用 BufferedReader.readLine() 依赖终端 cooked 模式，对多字节字符的退格支持很差。
+    implementation 'org.jline:jline:3.26.3'
 }
 

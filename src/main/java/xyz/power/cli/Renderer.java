@@ -23,6 +23,12 @@ public class Renderer {
         return COLOR ? DIM + s + RESET : s;
 
     }
+    /** 打印启动横幅。 */
+    public void banner(String version, String model, String projectDir) {
+        System.out.println("mini Claude Code " + version + "  ·  模型：" + model + "  ·  项目：" + projectDir);
+        System.out.println("输入你的需求，/help 查看命令，/exit 退出。");
+        System.out.println();
+    }
     private static String finalMark() {
         return COLOR ? GREEN_BOLD + DOT + RESET : DOT;
     }
@@ -89,5 +95,10 @@ public class Renderer {
         System.out.println();
         System.out.println(finalMark() + " " + bold(text == null ? "" : text.strip()));
         System.out.println();
+    }
+
+    /** 打印一行普通信息（供斜杠命令使用）。 */
+    public void info(String message) {
+        System.out.println(message);
     }
 }

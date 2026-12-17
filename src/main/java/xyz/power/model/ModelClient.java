@@ -17,6 +17,9 @@ import java.util.List;
 public class ModelClient {
     private final ChatModel chatModel;
     private final MccConfig config;
+    public ModelClient(MccConfig config) {
+        this(config, OpenAiChatModel.builder().build());
+    }
     public ModelClient(MccConfig config,ChatModel chatModel) {
         this.config = config;
         this.chatModel = chatModel;

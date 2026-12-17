@@ -17,7 +17,9 @@ public class Session {
     // M1
     private final Path workingPath;
     private final List<Message> history = new ArrayList<>();
-
+    public Session() {
+        this(Path.of("").toAbsolutePath());
+    }
     public Session(Path workingPath) {
         this.workingPath = workingPath;
     }

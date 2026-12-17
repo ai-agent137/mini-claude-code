@@ -1,5 +1,10 @@
 package xyz.power;
 
+import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.openai.OpenAiChatModel;
+import xyz.power.agent.AgentLoop;
+import xyz.power.cli.Renderer;
+import xyz.power.cli.Repl;
 import xyz.power.config.ConfigLoader;
 import xyz.power.config.MccConfig;
 import xyz.power.context.ContextAssembler;
@@ -7,6 +12,12 @@ import xyz.power.context.HistoryStage;
 import xyz.power.context.SystemPrompt;
 import xyz.power.context.SystemPromptStage;
 import xyz.power.model.ModelClient;
+import xyz.power.session.Session;
+import xyz.power.tool.ToolRegistry;
+import xyz.power.tool.builtin.GlobTool;
+import xyz.power.tool.builtin.GrepTool;
+import xyz.power.tool.builtin.ReadTool;
+import xyz.power.tool.hook.HookChain;
 
 import java.util.List;
 
@@ -15,12 +26,31 @@ public class MccApplication {
     public static void main(String[] args) {
         // 1、加载配置
         MccConfig config = new ConfigLoader().load();
+        // 2、模型调用
         ModelClient modelClient = new ModelClient(config);
-
-
+        //3、工具调用
+        ToolRegistry registry = new ToolRegistry();
+        registry.register(new ReadTool());
+        registry.register(new GlobTool());
+        registry.register(new GrepTool());
+        // 4、空钩子链
+        HookChain hookChain = new HookChain(List.of());
+        // 5、上下文组装
         ContextAssembler assembler = new ContextAssembler(List.of(
                 new SystemPromptStage(SystemPrompt.TEXT),
                 new HistoryStage()
         ));
+        // 6、回话状态
+        Session session = new Session();
+        // 7、终端渲染
+        Renderer renderer = new Renderer();
+
+        // 8、agent循环
+        AgentLoop agentLoop = new AgentLoop(
+                modelClient,assembler,registry,hookChain,renderer,config
+        );
+        // cli用户交互
+        Repl  repl = new Repl(config, session,agentLoop,renderer);
+        repl.start();
     }
 }
