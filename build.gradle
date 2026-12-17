@@ -1,5 +1,10 @@
 plugins {
     id 'java'
+    id 'application'
+}
+application {
+    mainClass = 'xyz.power.MccApplication'
+    applicationName = 'mcc'
 }
 
 group = 'xyz.power'
@@ -9,7 +14,12 @@ version= '0.1.0'
 repositories {
     mavenCentral()
 }
-
+java {
+    // 用 Java 17 工具链；Gradle 会自动在本机已安装的 JDK 中挑选匹配版本。
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
 ext {
     springAiVersion = '2.0.2'
 }
@@ -20,4 +30,11 @@ dependencies {
     // 裸用 BufferedReader.readLine() 依赖终端 cooked 模式，对多字节字符的退格支持很差。
     implementation 'org.jline:jline:3.26.3'
 }
-
+// 源码（含中文注释与字符串）统一为 UTF-8。不显式指定时，javac 用系统默认编码：
+// Java 17 在中文 Windows 上是 GBK，会报 "unmappable character for encoding GBK" 导致编译失败。
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+tasks.named('run', JavaExec) {
+    standardInput = System.in
+}
