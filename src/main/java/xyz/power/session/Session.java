@@ -17,6 +17,8 @@ public class Session {
     // M1
     private final Path workingPath;
     private final List<Message> history = new ArrayList<>();
+    // M2
+    private final WorkspaceState workspace = new WorkspaceState();
     public Session() {
         this(Path.of("").toAbsolutePath());
     }
@@ -25,6 +27,9 @@ public class Session {
     }
     public Path workingPath() {
         return workingPath;
+    }
+    public WorkspaceState workspace() {
+        return workspace;
     }
 
     public void appendUserMessage(String text) {

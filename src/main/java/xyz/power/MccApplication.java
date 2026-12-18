@@ -14,9 +14,7 @@ import xyz.power.context.SystemPromptStage;
 import xyz.power.model.ModelClient;
 import xyz.power.session.Session;
 import xyz.power.tool.ToolRegistry;
-import xyz.power.tool.builtin.GlobTool;
-import xyz.power.tool.builtin.GrepTool;
-import xyz.power.tool.builtin.ReadTool;
+import xyz.power.tool.builtin.*;
 import xyz.power.tool.hook.HookChain;
 
 import java.io.IOException;
@@ -42,6 +40,8 @@ public class MccApplication {
         registry.register(new ReadTool());
         registry.register(new GlobTool());
         registry.register(new GrepTool());
+        registry.register(new EditTool());
+        registry.register(new WriteTool());
         // 4、空钩子链
         HookChain hookChain = new HookChain(List.of());
         // 5、上下文组装
