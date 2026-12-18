@@ -91,8 +91,9 @@ public class EditTool implements Tool {
                         + " 次，不唯一。请补充更多上下文使其唯一，或将 replace_all 设为 true 以全部替换。");
             }
             String updated = replaceAll ?
-                    replaceLiteralFirst(content,oldString, newString):
-                    replaceLiteralAll(content,oldString, newString);
+                    replaceLiteralAll(content,oldString, newString):
+                    replaceLiteralFirst(content,oldString, newString);
+
             Files.writeString(path, updated, StandardCharsets.UTF_8);
             int removed = lineCount(oldString) * (replaceAll ? occurrences : 1);
             int added = lineCount(newString) * (replaceAll ? occurrences : 1);

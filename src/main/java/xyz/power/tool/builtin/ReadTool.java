@@ -103,7 +103,8 @@ public class ReadTool implements Tool {
             String text = new String(bytes, StandardCharsets.UTF_8);
             List<String> lines = splitLines(text);
             int totalLines = lines.size();
-
+            // 登记"本会话读过此文件"，供 Edit/Write 的"改前先读"校验（M2）。
+            context.workspace().markRead(path);
             if (totalLines == 0) {
                 return ToolResult.ok("<系统提醒：文件存在但内容为空。>");
             }
