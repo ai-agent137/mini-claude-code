@@ -13,7 +13,12 @@ import java.util.regex.Pattern;
 public class ConfigLoader {
     private static final Pattern ENTRY = Pattern.compile(
             "^(?:export\\s+)?(OPENAI_API_KEY|OPENAI_MODEL|OPENAI_BASE_URL)\\s*=\\s*(.*)$");
+    /** 可变的配置累加器，字段初始化为内置默认值。 */
+    private static final class Settings {
+        boolean sandbox = MccConfig.DEFAULT_SANDBOX;
+        long bashTimeoutMs = MccConfig.DEFAULT_BASH_TIMEOUT_MS;
 
+    }
     public MccConfig load() {
         Map<String, String> file = readEnv(Path.of(".env"));
         MccConfig config = new MccConfig();

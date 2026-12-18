@@ -24,6 +24,7 @@ public class AgentLoop {
     private final HookChain hookChain;
     private final Renderer renderer;
     private final MccConfig config;
+    private final CancelToken cancelToken;
 
     public AgentLoop(
             ModelClient modelClient,
@@ -31,7 +32,8 @@ public class AgentLoop {
             ToolRegistry registry,
             HookChain hookChain,
             Renderer renderer,
-            MccConfig config
+            MccConfig config,
+            CancelToken cancelToken
     ) {
         this.modelClient = modelClient;
         this.assembler = assembler;
@@ -39,6 +41,7 @@ public class AgentLoop {
         this.hookChain = hookChain;
         this.renderer = renderer;
         this.config = config;
+        this.cancelToken = cancelToken;
     }
 
     public void run(Session session) {
@@ -46,6 +49,9 @@ public class AgentLoop {
         ToolContext toolContext = new ToolContext(
                 session.workingPath(),
                 session.workspace(),
+                ,
+                ,
+                cancelToken
 
 
         );
