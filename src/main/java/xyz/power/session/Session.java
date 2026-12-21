@@ -31,6 +31,7 @@ public class Session {
     public WorkspaceState workspace() {
         return workspace;
     }
+    private final TodoList todos = new TodoList();
 
     public void appendUserMessage(String text) {
         history.add(new UserMessage(text));
@@ -40,16 +41,20 @@ public class Session {
         history.add(message);
     }
 
-    public void appendToolResult(AssistantMessage.ToolCall call, ToolResult result) {
-        history.add(toToolResponse(call, result));
+    public void appendToolResult(ToolResponseMessage message) {
+        history.add(message);
     }
 
-    public static ToolResponseMessage toToolResponse(AssistantMessage.ToolCall call, ToolResult result) {
+    public ToolResponseMessage toToolResponse(AssistantMessage.ToolCall call, ToolResult result) {
         return ToolResponseMessage.builder()
                 .responses(
                         List.of(
                                 new ToolResponseMessage.ToolResponse(call.id(), call.name(), result.content()))
                 ).build();
+    }
+    /** 本会话的待办清单（工作状态）。 */
+    public TodoList todos() {
+        return todos;
     }
 
     public List<Message> history() {
@@ -58,6 +63,7 @@ public class Session {
 
     public void clear() {
         history.clear();
+        todos.clear();
     }
 
     public int size() {

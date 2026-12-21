@@ -1,6 +1,7 @@
 package xyz.power.tool;
 
 import xyz.power.agent.CancelToken;
+import xyz.power.session.TodoList;
 import xyz.power.session.WorkspaceState;
 
 import java.nio.file.Path;
@@ -11,19 +12,8 @@ public record ToolContext(
         WorkspaceState workspace,
         long baseTimeoutMs,
         boolean sandbox,
-        CancelToken cancelToken
+        CancelToken cancelToken,
+        TodoList todos
 ) {
-    public ToolContext(
-            Path workingDir,
-            WorkspaceState workspace,
-            long baseTimeoutMs,
-            boolean sandbox,
-            CancelToken cancelToken
-    ) {
-        this.workingDir = workingDir;
-        this.workspace = workspace;
-        this.baseTimeoutMs = baseTimeoutMs;
-        this.sandbox = sandbox;
-        this.cancelToken = cancelToken;
-    }
+
 }

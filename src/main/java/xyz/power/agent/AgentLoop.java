@@ -2,6 +2,7 @@ package xyz.power.agent;
 
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
+import org.springframework.ai.chat.messages.ToolResponseMessage;
 import xyz.power.cli.Renderer;
 import xyz.power.config.MccConfig;
 import xyz.power.context.ContextAssembler;
@@ -12,6 +13,7 @@ import xyz.power.tool.Tool;
 import xyz.power.tool.ToolContext;
 import xyz.power.tool.ToolRegistry;
 import xyz.power.tool.ToolResult;
+import xyz.power.tool.builtin.TodoWriteTool;
 import xyz.power.tool.hook.HookChain;
 
 import java.util.List;
@@ -25,6 +27,7 @@ public class AgentLoop {
     private final Renderer renderer;
     private final MccConfig config;
     private final CancelToken cancelToken;
+    private final ToolScheduler scheduler;
 
     public AgentLoop(
             ModelClient modelClient,
@@ -34,6 +37,7 @@ public class AgentLoop {
             Renderer renderer,
             MccConfig config,
             CancelToken cancelToken
+
     ) {
         this.modelClient = modelClient;
         this.assembler = assembler;
@@ -42,6 +46,7 @@ public class AgentLoop {
         this.renderer = renderer;
         this.config = config;
         this.cancelToken = cancelToken;
+        this.scheduler = new ToolScheduler(registry, hookChain);
     }
 
     public void run(Session session) {
@@ -49,11 +54,10 @@ public class AgentLoop {
         ToolContext toolContext = new ToolContext(
                 session.workingPath(),
                 session.workspace(),
-                ,
-                ,
-                cancelToken
-
-
+                config.bashTimeoutMs(),
+                config.sandbox(),
+                cancelToken,
+                session.todos()
         );
         while (true) {
             // 边界控制
@@ -80,43 +84,56 @@ public class AgentLoop {
                 renderer.thought(assistantMessage.getText());
             }
             // 工具调用
-            for(AssistantMessage.ToolCall call: calls) {
+            List<ToolResult> results =scheduler.execute(calls,toolContext);
+            for(int i = 0; i < calls.size(); i++) {
+                AssistantMessage.ToolCall call = calls.get(i);
+                ToolResult result = results.get(i);
                 renderer.toolUse(call);
-                Tool tool = registry.find(call.name()).orElse(null);
-                if(tool == null) {
-                    ToolResult unknow = ToolResult.error("未知工具" + call.name());
-                    session.appendToolResult(call, unknow);
-                    continue;
-                }
-                // 执行钩子
-                var decision = hookChain.beforeExecute(call, tool, toolContext);
-                if (!decision.allowed()) {
-                    session.appendToolResult(call, ToolResult.denied(call, decision.reason()));
-                    continue;
-                }
-                // 执行工具
-                ToolResult result = safeExecute(tool, call, toolContext);
                 renderer.toolResult(result);
-                session.appendToolResult(call, result);
+                ToolResponseMessage toolResponseMessage = session.toToolResponse(call,result);
+                session.appendToolResult(toolResponseMessage); // 回填为观察（大结果已是预览+路径，完整原文在 tool-results/）
+                // 清单只回填给模型一句短回执，完整的勾选清单在这里单独渲染给人看。
+                if (TodoWriteTool.NAME.equals(call.name()) && !result.error()) {
+                    renderer.todoList(session.todos().items());
+                }
             }
+//            for(AssistantMessage.ToolCall call: calls) {
+//                renderer.toolUse(call);
+//                Tool tool = registry.find(call.name()).orElse(null);
+//                if(tool == null) {
+//                    ToolResult unknow = ToolResult.error("未知工具" + call.name());
+//                    session.appendToolResult(call, unknow);
+//                    continue;
+//                }
+//                // 执行钩子
+//                var decision = hookChain.beforeExecute(call, tool, toolContext);
+//                if (!decision.allowed()) {
+//                    session.appendToolResult(call, ToolResult.denied(call, decision.reason()));
+//                    continue;
+//                }
+//                // 执行工具
+//                ToolResult result = safeExecute(tool, call, toolContext);
+//                renderer.toolResult(result);
+//                session.appendToolResult(call, result);
+//            }
         }
     }
 
-    private ToolResult safeExecute(Tool tool, AssistantMessage.ToolCall call, ToolContext context) {
-        try {
-            ToolResult result = tool.execute(call, context);
-            if (result == null || result.content() == null) {
-                return ToolResult.error("工具 " + call.name() + " 未返回结果");
-            }
-            return result;
-        } catch (RuntimeException e) {
-            String reason = e.getMessage();
-            if (reason == null || reason.isBlank()) {
-                reason = e.getClass().getSimpleName();
-            }
-            return ToolResult.error("工具 " + call.name() + " 执行失败：" + reason);
-        }
-    }
+//    private ToolResult safeExecute(Tool tool, AssistantMessage.ToolCall call, ToolContext context) {
+//        try {
+//            ToolResult result = tool.execute(call, context);
+//            if (result == null || result.content() == null) {
+//                return ToolResult.error("工具 " + call.name() + " 未返回结果");
+//            }
+//            return result;
+//        } catch (RuntimeException e) {
+//            String reason = e.getMessage();
+//            if (reason == null || reason.isBlank()) {
+//                reason = e.getClass().getSimpleName();
+//            }
+//            return ToolResult.error("工具 " + call.name() + " 执行失败：" + reason);
+//        }
+//    }
 
     // 显示思考过程
     private void renderReasoning(AssistantMessage message) {

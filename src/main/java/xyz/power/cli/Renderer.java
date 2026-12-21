@@ -1,9 +1,11 @@
 package xyz.power.cli;
 
 import org.springframework.ai.chat.messages.AssistantMessage;
+import xyz.power.session.TodoItem;
 import xyz.power.tool.ToolCallHelper;
 import xyz.power.tool.ToolResult;
 
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -55,6 +57,24 @@ public class Renderer {
     /** 渲染一次工具调用：⏺ 工具名(参数摘要)（中间过程，调暗显示）。 */
     public void toolUse(AssistantMessage.ToolCall call) {
         System.out.println(dim(DOT + " " + call.name() + "(" + summarizeArgs(ToolCallHelper.arguments(call)) + ")"));
+    }
+    /**
+     * 渲染待办清单（给人看的那份）。
+     *
+     * <p>与回填给模型的短回执分开：模型只需要知道"更新了几项"，人需要看到完整清单。
+     * 已完成用暗色划掉视觉权重，进行中用高亮标记，一眼能看出进度。
+     */
+    public void todoList(List<TodoItem> items) {
+        if (items == null || items.isEmpty()) {
+            return;
+        }
+        for (TodoItem item : items) {
+            switch (item.status()) {
+                case COMPLETED -> System.out.println(dim(INDENT + "☑ " + item.content()));
+                case IN_PROGRESS -> System.out.println(INDENT + "▶ " + bold(item.activeForm()));
+                default -> System.out.println(INDENT + "☐ " + item.content());
+            }
+        }
     }
     /**
      * 渲染一次工具结果：仅首行带 ⎿ 分支标记，后续行用空格对齐缩进。

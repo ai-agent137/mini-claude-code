@@ -3,6 +3,7 @@ package xyz.power;
 import org.jline.terminal.Terminal;
 import org.jline.terminal.TerminalBuilder;
 import xyz.power.agent.AgentLoop;
+import xyz.power.agent.CancelToken;
 import xyz.power.cli.Renderer;
 import xyz.power.cli.Repl;
 import xyz.power.config.ConfigLoader;
@@ -25,14 +26,7 @@ public class MccApplication {
     public static void main(String[] args) {
         // 1、加载配置
         MccConfig config = new ConfigLoader().load();
-        if (config.apiKey == null || config.apiKey.isBlank()) {
-            System.err.println("缺少 OPENAI_API_KEY，请在 .env 或系统环境变量中设置 API 密钥。");
-            System.exit(1);
-        }
-        if (config.model == null || config.model.isBlank()) {
-            System.err.println("缺少 OPENAI_MODEL，请在 .env 或系统环境变量中设置模型名称。");
-            System.exit(1);
-        }
+
         // 2、模型调用
         ModelClient modelClient = new ModelClient(config);
         //3、工具调用
@@ -55,8 +49,15 @@ public class MccApplication {
         Renderer renderer = new Renderer();
 
         // 8、agent循环
+        CancelToken cancelToken = new CancelToken();
         AgentLoop agentLoop = new AgentLoop(
-                modelClient,assembler,registry,hookChain,renderer,config
+                modelClient,
+                assembler,
+                registry,
+                hookChain,
+                renderer,
+                config,
+                cancelToken
         );
         // cli用户交互
         Terminal terminal;

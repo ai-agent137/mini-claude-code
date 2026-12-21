@@ -56,11 +56,11 @@ public class BaseTool implements Tool {
             return ToolResult.error("缺少必填参数 command。");
         }
         // 超时：参数优先，否则取配置默认；并夹在 (0, 上限] 内。
-        long timeout = ToolCallHelper.getInt(call, "timeout", (int) Math.min(ctx.bashTimeoutMs(), Integer.MAX_VALUE)).longValue();
+        long timeout = ToolCallHelper.getInt(call, "timeout", (int) Math.min(ctx.baseTimeoutMs(), Integer.MAX_VALUE)).longValue();
         if (timeout <= 0) {
-            timeout = ctx.bashTimeoutMs();
+            timeout = ctx.baseTimeoutMs();
         }
         timeout = Math.min(timeout, MAX_TIMEOUT_MS);
-        return runner.run(command, ctx.workingDir(),timeout,ctx.sandbox(), ctx.cancelToken);
+        return runner.run(command, ctx.workingDir(),timeout,ctx.sandbox(), ctx.cancelToken());
     }
 }
