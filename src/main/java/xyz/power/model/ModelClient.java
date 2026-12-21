@@ -23,8 +23,8 @@ public class ModelClient {
 
     private static ChatModel createChatModel(MccConfig config) {
         OpenAiChatOptions options = OpenAiChatOptions.builder()
-                .apiKey(config.apiKey)
-                .baseUrl(config.baseUrl.strip())
+                .apiKey(config.apiKey())
+                .baseUrl(config.baseUrl().strip())
                 .build();
         return OpenAiChatModel.builder().options(options).build();
     }
@@ -34,7 +34,7 @@ public class ModelClient {
     }
     public AssistantMessage call(List<Message> messages, Collection<Tool> tools) {
         OpenAiChatOptions options = OpenAiChatOptions.builder()
-                .model(config.model)
+                .model(config.model())
                 .toolCallbacks(ToolsConverter.toToolCallbacks(tools))
                 .build();
         ChatResponse resp = chatModel.call(new Prompt(messages, options));

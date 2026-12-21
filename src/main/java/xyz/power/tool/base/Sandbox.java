@@ -15,8 +15,8 @@ public class Sandbox {
         if (isWindows(os)) {
             // Windows 没有 sandbox-exec / bwrap，也没有 `which`：直接降级，不做探测。
             warnOnce();
-            return List.of( "wsb", "exec","-c", "cmd.exe", "/c", command);
-//            return shellArgv(command, true);
+//            return List.of( "wsb", "exec","-c", "cmd.exe", "/c", command);
+            return shellArgv(command, true);
         }
         if (os.contains("mac") && hasExecutable("sandbox-exec")) {
             return List.of("sandbox-exec", "-p", seatbeltProfile(projectDir), "/bin/sh", "-c", command);

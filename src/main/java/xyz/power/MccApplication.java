@@ -36,6 +36,7 @@ public class MccApplication {
         registry.register(new GrepTool());
         registry.register(new EditTool());
         registry.register(new WriteTool());
+        registry.register(new BaseTool());
         // 4、空钩子链
         HookChain hookChain = new HookChain(List.of());
         // 5、上下文组装

@@ -23,9 +23,9 @@ public class ConfigLoader {
         public Settings() {
             Map<String, String> file = readEnv(Path.of(".env"));
 
-            apiKey = System.getenv().getOrDefault("OPENAI_API_KEY", file.get("OPENAI_API_KEY"));
-            model = System.getenv().getOrDefault("OPENAI_MODEL", file.get("OPENAI_MODEL"));
-            baseUrl = System.getenv().getOrDefault("OPENAI_BASE_URL", file.get("OPENAI_BASE_URL"));
+            apiKey = file.getOrDefault("OPENAI_API_KEY", System.getenv("OPENAI_API_KEY"));
+            model = file.getOrDefault("OPENAI_MODEL", System.getenv("OPENAI_MODEL"));
+            baseUrl = file.getOrDefault("OPENAI_BASE_URL", System.getenv("OPENAI_BASE_URL"));
             if (apiKey == null || apiKey.isBlank()) {
                 System.err.println("缺少 OPENAI_API_KEY，请在 .env 或系统环境变量中设置 API 密钥。");
                 System.exit(1);
