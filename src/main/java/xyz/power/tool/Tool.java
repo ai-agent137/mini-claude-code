@@ -9,7 +9,7 @@ public interface Tool {
     String name();
     String description();
     Map<String, Object> paramsSchema();
-    boolean isReadly();
+    boolean isReadOnly();
     boolean isConcurrencySafe(); // 是否并行
     ToolResult execute(AssistantMessage.ToolCall call, ToolContext context);
 

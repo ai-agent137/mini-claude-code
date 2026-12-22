@@ -41,7 +41,7 @@ public class EditTool implements Tool {
     }
 
     @Override
-    public boolean isReadly() {
+    public boolean isReadOnly() {
         return false;
     }
 

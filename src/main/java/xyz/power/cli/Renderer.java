@@ -25,6 +25,14 @@ public class Renderer {
         return COLOR ? DIM + s + RESET : s;
 
     }
+    /**
+     * 渲染"已中断"（M3 Ctrl-C 取消）。只简短打印一行。
+     * 取消不是错误：会话历史、待办、已应用改动都保留，用户可调整需求继续。
+     */
+    public void interrupted() {
+        System.out.println(dim(BRANCH + "Interrupted by user（已中断）"));
+        System.out.println();
+    }
     /** 打印启动横幅。 */
     public void banner(String version, String model, String projectDir) {
         System.out.println("mini Claude Code " + version + "  ·  模型：" + model + "  ·  项目：" + projectDir);

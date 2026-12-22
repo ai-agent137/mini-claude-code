@@ -8,13 +8,13 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-public class BaseTool implements Tool {
+public class BashTool implements Tool {
     /** 超时上限（毫秒）：10 分钟。 */
     private static final long MAX_TIMEOUT_MS = 600_000;
     private final CommandRunner runner = new CommandRunner();
     @Override
     public String name() {
-        return "Base";
+        return "Bash";
     }
 
     @Override
@@ -40,7 +40,7 @@ public class BaseTool implements Tool {
     }
 
     @Override
-    public boolean isReadly() {
+    public boolean isReadOnly() {
         return false;
     }
 

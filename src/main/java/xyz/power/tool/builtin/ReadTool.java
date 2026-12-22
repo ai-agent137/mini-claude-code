@@ -50,7 +50,7 @@ public class ReadTool implements Tool {
     }
 
     @Override
-    public boolean isReadly() {
+    public boolean isReadOnly() {
         return true;
     }
 

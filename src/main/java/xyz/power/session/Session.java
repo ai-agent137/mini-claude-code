@@ -4,6 +4,7 @@ import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.ToolResponseMessage;
 import org.springframework.ai.chat.messages.UserMessage;
+import xyz.power.permission.PermissionState;
 import xyz.power.tool.ToolResult;
 
 import java.nio.file.Path;
@@ -19,6 +20,7 @@ public class Session {
     private final List<Message> history = new ArrayList<>();
     // M2
     private final WorkspaceState workspace = new WorkspaceState();
+    PermissionState permissions = new PermissionState();
     public Session() {
         this(Path.of("").toAbsolutePath());
     }
@@ -27,6 +29,10 @@ public class Session {
     }
     public Path workingPath() {
         return workingPath;
+    }
+    /** 本会话的放行状态（会话级权限，经 ToolContext 下发给审批钩子）。 */
+    public PermissionState permissions() {
+        return permissions;
     }
     public WorkspaceState workspace() {
         return workspace;
@@ -64,6 +70,7 @@ public class Session {
     public void clear() {
         history.clear();
         todos.clear();
+        permissions = new PermissionState();
     }
 
     public int size() {

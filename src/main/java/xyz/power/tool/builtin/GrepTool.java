@@ -53,7 +53,7 @@ public class GrepTool implements Tool {
     }
 
     @Override
-    public boolean isReadly() {
+    public boolean isReadOnly() {
         return true;
     }
 

@@ -57,9 +57,15 @@ public class AgentLoop {
                 config.bashTimeoutMs(),
                 config.sandbox(),
                 cancelToken,
-                session.todos()
+                session.todos(),
+                session.permissions()
         );
         while (true) {
+            // 检查点①：循环顶部查取消信号（Ctrl-C）。命中则安全停下、保留会话状态。
+            if (isCancelled()) {
+                renderer.interrupted();
+                return;
+            }
             // 边界控制
             if(step++ >= config.maxSteps()) {
                 renderer.warn("已达到最大步数，停止本轮任务");
@@ -72,6 +78,15 @@ public class AgentLoop {
             session.appendAssistant(assistantMessage);
 
             List<AssistantMessage.ToolCall> calls = assistantMessage.getToolCalls();
+            // 检查点②：模型返回后、派发工具前再查一次取消。
+            //   若本轮不含工具调用，直接停下即可（历史合法）。若含工具调用，则不在此处 return——
+            //   交给调度器：它发现已取消后会把这批调用全部标记为"未执行"并回填，保证助手的 tool_calls
+            //   都有对应的工具响应，取消后继续对话时请求体才完整。随后由检查点①停下。
+            if (isCancelled() && calls.isEmpty()) {
+                renderer.interrupted();
+                return;
+            }
+
             // 3、没有工具调用，这是最终结果
             if(calls.isEmpty()) {
                 renderReasoning(assistantMessage);
@@ -135,6 +150,10 @@ public class AgentLoop {
 //        }
 //    }
 
+    /** 是否已被取消（cancelToken 可能为 null，保持对不带取消场景的兼容）。 */
+    private boolean isCancelled() {
+        return cancelToken != null && cancelToken.isCancelled();
+    }
     // 显示思考过程
     private void renderReasoning(AssistantMessage message) {
         Object reasoning = message.getMetadata().get(SessionStore.REASONING_CONTENT);

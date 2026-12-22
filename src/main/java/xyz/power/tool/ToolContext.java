@@ -1,6 +1,7 @@
 package xyz.power.tool;
 
 import xyz.power.agent.CancelToken;
+import xyz.power.permission.PermissionState;
 import xyz.power.session.TodoList;
 import xyz.power.session.WorkspaceState;
 
@@ -13,7 +14,8 @@ public record ToolContext(
         long baseTimeoutMs,
         boolean sandbox,
         CancelToken cancelToken,
-        TodoList todos
+        TodoList todos,
+        PermissionState permissions
 ) {
 
 }

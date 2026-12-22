@@ -7,6 +7,7 @@ import org.jline.reader.LineReaderBuilder;
 import org.jline.reader.UserInterruptException;
 import org.jline.terminal.Terminal;
 import xyz.power.agent.AgentLoop;
+import xyz.power.agent.CancelToken;
 import xyz.power.cli.command.SlashCommand;
 import xyz.power.config.MccConfig;
 import xyz.power.session.Session;
@@ -20,8 +21,9 @@ public class Repl {
     private final MccConfig config;
     private final AgentLoop agentLoop;
     private final Renderer renderer;
-    private Session session;
-    private Terminal terminal;
+    private final Session session;
+    private final Terminal terminal;
+    private final CancelToken cancelToken;
 
     // 斜杠命令
     private final Map<String, SlashCommand> commands = new LinkedHashMap<>();
@@ -31,13 +33,15 @@ public class Repl {
             Session session,
             AgentLoop agentLoop,
             Renderer renderer,
-            Terminal terminal
+            Terminal terminal,
+            CancelToken cancelToken
     ) {
         this.config = config;
         this.session = session;
         this.agentLoop = agentLoop;
         this.renderer = renderer;
         this.terminal = terminal;
+        this.cancelToken = cancelToken;
     }
     public void start() {
         LineReader reader = LineReaderBuilder.builder().terminal(terminal).build();
@@ -56,8 +60,17 @@ public class Repl {
                 if(exit) break;
             }else {
                 session.appendUserMessage(line);
-                agentLoop.run(session);
+                runTask();
             }
+        }
+    }
+    private void runTask() {
+        cancelToken.reset();
+        Terminal.SignalHandler previous = terminal.handle(Terminal.Signal.INT, s -> cancelToken.cancel());
+        try{
+            agentLoop.run(session);
+        }finally {
+            terminal.handle(Terminal.Signal.INT, previous);
         }
     }
     /** 分发斜杠命令；返回 true 表示要退出。 */
