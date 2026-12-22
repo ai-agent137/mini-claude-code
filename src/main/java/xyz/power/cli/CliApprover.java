@@ -95,21 +95,21 @@ public class CliApprover implements Approver {
     /** 卡片标题：问"准不准这么做"。 */
     private static String buildTitle(AssistantMessage.ToolCall call, Tool tool)  {
         String name = tool.name();
-        String argumentsJson = ToolCallHelper.getString(call, "arguments", "");
+        String command = ToolCallHelper.getString(call, "command", "");
         ObjectMapper mapper = new ObjectMapper();
         Map<String, Object> argObj = Map.of();
-        try{
-            argObj = mapper.readValue(argumentsJson, new TypeReference<>() {});
-        }catch (JsonProcessingException e ) {
-            
-        }
+//        try{
+//            argObj = mapper.readValue(argumentsJson, new TypeReference<>() {});
+//        }catch (JsonProcessingException e ) {
+//
+//        }
         switch (name) {
             case "Edit":
                 return "对 " + fileName(ToolCallHelper.getString(call, "file_path", "")) + " 应用此修改？";
             case "Write":
                 return "写入 " + fileName(ToolCallHelper.getString(call, "file_path", "")) + "？";
             case "Bash":
-                return "执行命令 " + (argObj.get("command") == null ? "" : argObj.get("command").toString()) ;
+                return "执行命令 " + command ;
             default:
                 return "执行 " + name + "？";
         }
