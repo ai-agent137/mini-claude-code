@@ -52,7 +52,7 @@ public class AgentLoop {
     public void run(Session session) {
         int step = 0;
         ToolContext toolContext = new ToolContext(
-                session.workingPath(),
+                session.workingDir(),
                 session.workspace(),
                 config.bashTimeoutMs(),
                 config.sandbox(),
@@ -110,6 +110,7 @@ public class AgentLoop {
                 // 清单只回填给模型一句短回执，完整的勾选清单在这里单独渲染给人看。
                 if (TodoWriteTool.NAME.equals(call.name()) && !result.error()) {
                     renderer.todoList(session.todos().items());
+                    session.writeTodoSnapshot();
                 }
             }
 //            for(AssistantMessage.ToolCall call: calls) {

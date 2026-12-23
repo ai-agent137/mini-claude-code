@@ -84,6 +84,15 @@ public class Renderer {
             }
         }
     }
+    public void resumed(int messageCount, List<TodoItem> todos) {
+        StringBuilder header = new StringBuilder("已恢复会话（" + messageCount + " 条消息）");
+        if (todos != null && !todos.isEmpty()) {
+            header.append(" · 待办 ").append(todos.size()).append(" 项：");
+        }
+        System.out.println(dim(BRANCH + header));
+        todoList(todos);
+        System.out.println();
+    }
     /**
      * 渲染一次工具结果：仅首行带 ⎿ 分支标记，后续行用空格对齐缩进。
      * 中间过程，调暗显示；只显示前几行，避免刷屏。
