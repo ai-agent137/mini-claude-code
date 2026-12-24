@@ -12,6 +12,9 @@ import xyz.power.context.ContextAssembler;
 import xyz.power.context.HistoryStage;
 import xyz.power.context.SystemPrompt;
 import xyz.power.context.SystemPromptStage;
+import xyz.power.memory.AgentMemory;
+import xyz.power.memory.AutoMemory;
+import xyz.power.memory.MemoryStage;
 import xyz.power.model.ModelClient;
 import xyz.power.permission.ApprovalHook;
 import xyz.power.permission.Approver;
@@ -65,6 +68,10 @@ public class MccApplication {
         // 长期记忆
         Path stateDir = resolveStateDir(config.stateDir());
         SessionPaths paths = new SessionPaths(stateDir);
+        Path memoryDir = paths.memoryDir(workingDir);
+        AgentMemory agentMemory = new AgentMemory(workingDir, stateDir);
+        AutoMemory autoMemory = new AutoMemory(memoryDir);
+        autoMemory.ensureMemoryDirExists();
 
         // 4、钩子链
         HookChain hookChain = new HookChain(List.of(
@@ -73,6 +80,7 @@ public class MccApplication {
         // 5、上下文组装
         ContextAssembler assembler = new ContextAssembler(List.of(
                 new SystemPromptStage(SystemPrompt.TEXT),
+                new MemoryStage(agentMemory,autoMemory),
                 new HistoryStage()
         ));
         // 6、回话状态

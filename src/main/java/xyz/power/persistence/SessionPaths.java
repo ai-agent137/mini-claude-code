@@ -22,6 +22,9 @@ public class SessionPaths {
     public Path todoSnapshot(Path projectRoot, String sessionId) {
         return projectDir(projectRoot).resolve(sessionId + TODO_SUFFIX);
     }
+    public Path memoryDir(Path projectRoot) {
+        return projectDir(projectRoot).resolve("memory");
+    }
     /** 某次会话的日志文件：{@code <projectDir>/<sessionId>.jsonl}。 */
     public Path sessionLog(Path projectRoot, String sessionId) {
         return projectDir(projectRoot).resolve(sessionId + LOG_SUFFIX);
