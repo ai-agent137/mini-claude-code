@@ -15,17 +15,25 @@ import xyz.power.context.SystemPromptStage;
 import xyz.power.model.ModelClient;
 import xyz.power.permission.ApprovalHook;
 import xyz.power.permission.Approver;
+import xyz.power.persistence.SessionPaths;
+import xyz.power.persistence.SessionStore;
+import xyz.power.persistence.TodoSnapshotStore;
 import xyz.power.session.Session;
 import xyz.power.tool.ToolRegistry;
 import xyz.power.tool.builtin.*;
 import xyz.power.tool.hook.HookChain;
 
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.List;
+import java.util.UUID;
 
 /** 程序入口，装配各组件并启动 REPL 会话。 */
 public class MccApplication {
     public static void main(String[] args) {
+        // 1) 确定工作目录：参数优先，否则取进程当前目录。
+        Path workingDir = (args.length > 0 ? Path.of(args[0]) : Path.of(System.getProperty("user.dir")))
+                .toAbsolutePath().normalize();
         // 1、加载配置
         MccConfig config = new ConfigLoader().load();
 
@@ -53,7 +61,12 @@ public class MccApplication {
         registry.register(new WriteTool());
         registry.register(new BashTool());
         registry.register(new AskUserQuestionTool(asker));
-        // 4、空钩子链
+        registry.register(new TodoWriteTool());
+        // 长期记忆
+        Path stateDir = resolveStateDir(config.stateDir());
+        SessionPaths paths = new SessionPaths(stateDir);
+
+        // 4、钩子链
         HookChain hookChain = new HookChain(List.of(
                 new ApprovalHook(approvel)
         ));
@@ -63,7 +76,7 @@ public class MccApplication {
                 new HistoryStage()
         ));
         // 6、回话状态
-        Session session = new Session();
+        Session session = new Session(workingDir);
         // 7、终端渲染
         Renderer renderer = new Renderer();
 
@@ -78,7 +91,26 @@ public class MccApplication {
                 cancelToken
         );
 
-        Repl  repl = new Repl(config, session,agentLoop,renderer, terminal, cancelToken);
+        // M4 持久化
+        String sessionId = UUID.randomUUID().toString();
+        SessionStore store = new SessionStore(paths.sessionLog(workingDir,sessionId));
+        TodoSnapshotStore todoStore = new TodoSnapshotStore(paths.todoSnapshot(workingDir, sessionId));
+        session.attachPersistence(sessionId, store, todoStore);
+
+        Repl  repl = new Repl(config, session,agentLoop,renderer, terminal, cancelToken,
+                stateDir,paths
+        );
         repl.start();
+    }
+    /** 把配置里的 stateDir 解析成绝对路径：展开前导 {@code ~} 为用户主目录（默认 ~/.mcc）。 */
+    private static Path resolveStateDir(String stateDir) {
+        String value = (stateDir == null || stateDir.isBlank())? MccConfig.DEFAULT_STATE_DIR : stateDir.trim();
+        String home = System.getProperty("user.home");
+        if (value.equals("~")) {
+            value = home;
+        } else if (value.startsWith("~/")) {
+            value = home + value.substring(1);
+        }
+        return Path.of(value).toAbsolutePath().normalize();
     }
 }

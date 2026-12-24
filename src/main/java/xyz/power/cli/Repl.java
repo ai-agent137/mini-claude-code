@@ -8,10 +8,13 @@ import org.jline.reader.UserInterruptException;
 import org.jline.terminal.Terminal;
 import xyz.power.agent.AgentLoop;
 import xyz.power.agent.CancelToken;
+import xyz.power.cli.command.ResumeCommand;
 import xyz.power.cli.command.SlashCommand;
 import xyz.power.config.MccConfig;
+import xyz.power.persistence.SessionPaths;
 import xyz.power.session.Session;
 
+import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -24,7 +27,8 @@ public class Repl {
     private final Session session;
     private final Terminal terminal;
     private final CancelToken cancelToken;
-
+    private final Path stateDir;
+    private final SessionPaths paths;
     // 斜杠命令
     private final Map<String, SlashCommand> commands = new LinkedHashMap<>();
 
@@ -34,7 +38,9 @@ public class Repl {
             AgentLoop agentLoop,
             Renderer renderer,
             Terminal terminal,
-            CancelToken cancelToken
+            CancelToken cancelToken,
+            Path stateDir,
+            SessionPaths paths
     ) {
         this.config = config;
         this.session = session;
@@ -42,6 +48,9 @@ public class Repl {
         this.renderer = renderer;
         this.terminal = terminal;
         this.cancelToken = cancelToken;
+        this.stateDir = stateDir;
+        this.paths = paths;
+        registerCommands();
     }
     public void start() {
         LineReader reader = LineReaderBuilder.builder().terminal(terminal).build();
@@ -71,6 +80,7 @@ public class Repl {
             agentLoop.run(session);
         }finally {
             terminal.handle(Terminal.Signal.INT, previous);
+
         }
     }
     /** 分发斜杠命令；返回 true 表示要退出。 */
@@ -86,5 +96,12 @@ public class Repl {
             return false;
         }
         return command.run(args);
+    }
+    /** 注册斜杠命令，顺序即 {@code /help} 的展示顺序。 */
+    private void registerCommands() {
+        add(new ResumeCommand(session, paths, renderer));
+    }
+    private void add(SlashCommand command) {
+        commands.put(command.name(), command);
     }
 }

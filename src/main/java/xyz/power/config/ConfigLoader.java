@@ -20,6 +20,7 @@ public class ConfigLoader {
         String baseUrl;
         boolean sandbox = MccConfig.DEFAULT_SANDBOX;
         long bashTimeoutMs = MccConfig.DEFAULT_BASH_TIMEOUT_MS;
+        String stateDir = MccConfig.DEFAULT_STATE_DIR;
         public Settings() {
             Map<String, String> file = readEnv(Path.of(".env"));
 
@@ -66,7 +67,7 @@ public class ConfigLoader {
         Settings s = new Settings();
 
         return new MccConfig(
-                s.apiKey, s.model, s.baseUrl, s.sandbox,s.bashTimeoutMs);
+                s.apiKey, s.model, s.baseUrl, s.sandbox,s.bashTimeoutMs, s.stateDir);
     }
 
 
